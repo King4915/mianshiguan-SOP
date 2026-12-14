@@ -617,6 +617,49 @@ body{background:#faf9f6}
 .reviewChapter .reading{padding:16px 12px}
 }
 
+/* Shared back navigation on detail views. */
+.between.returnRow{
+ position:sticky;top:0;z-index:9;isolation:isolate;flex:none;
+ margin:0 0 13px;padding:9px 0 10px;gap:10px;
+ background:#faf9f7;
+}
+.returnRow::after{content:"";position:absolute;inset:100% 0 auto;height:7px;background:linear-gradient(#faf9f7,transparent);pointer-events:none}
+.returnRow .mini{text-align:right;text-wrap:balance;line-height:1.45}
+.returnRow a.back,.turns a.stepBack{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;
+ min-height:44px;padding:8px 17px 8px 13px;border-radius:12px;
+ border:1px solid #efb9b0;background:#ffefea;color:#af2117;
+ font-size:15px;font-weight:650;line-height:1.35;white-space:nowrap;
+ box-shadow:0 2px 3px rgba(103,38,25,.04);
+}
+.returnRow a.back svg,.turns a.stepBack svg{width:20px;height:20px;stroke-width:2.3;transition:transform .16s ease}
+.turns a.stepBack{border-color:#dfd9d4;color:#504640;background:white}
+@media(hover:hover){
+ .returnRow a.back:hover,.turns a.stepBack:hover{color:#991a10;background:#ffe2dc;border-color:#e58b7e}
+ .returnRow a.back:hover svg,.turns a.stepBack:hover svg{transform:translateX(-2px)}
+}
+.returnRow a.back:active,.turns a.stepBack:active{background:#fbd7cf;transform:translateY(1px)}
+.returnRow a.back:focus-visible,.turns a.stepBack:focus-visible{outline:3px solid #b8291d;outline-offset:3px}
+section:has(>.returnRow){margin-top:clamp(16px,3vh,34px)}
+.landing:has(>.returnRow){margin-top:0;padding-top:clamp(16px,3vh,34px);justify-content:flex-start}
+.landing .returnRow{width:min(990px,89%);margin-bottom:clamp(15px,4vh,54px)}
+.returnRow~* :is(button,a,summary,input,textarea,select){scroll-margin-top:76px}
+@media(max-width:1000px){.landing .returnRow{width:93%}}
+@media(max-width:760px){
+ .between.returnRow{margin-bottom:8px;gap:8px}
+ .landing .returnRow{width:min(90%,470px);margin-bottom:18px}
+ .returnRow a.back,.turns a.stepBack{font-size:14px;padding:8px 13px 8px 10px;gap:6px}
+ .returnRow .mini{font-size:13px}
+ section:has(>.returnRow):not(.landing){margin-top:12px}
+ .landing:has(>.returnRow){padding-top:12px}
+}
+@media(max-width:365px){
+ .returnRow .mini{font-size:12px}
+ .returnRow a.back{padding-inline:9px}
+ .turns a.stepBack{padding-inline:9px;font-size:13px}
+}
+@media print{.returnRow{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -646,7 +689,7 @@ function show(title,body){
  modal.scrollTop=0
 }
 function catalog(){
- return `<section class="landing"><a href="#drills" class="back">← 实战演练</a><h1>今天面试<span class="mark">哪类岗位<svg viewBox="0 0 180 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 10Q62 -5 176 4Q182 6 178 8Q85 4 4 12Z"/></svg></span>？</h1><p>每岗 3 道模拟题，结合岗位要求选用</p>
+ return `<section class="landing">${topbar()}<h1>今天面试<span class="mark">哪类岗位<svg viewBox="0 0 180 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 10Q62 -5 176 4Q182 6 178 8Q85 4 4 12Z"/></svg></span>？</h1><p>每岗 3 道模拟题，结合岗位要求选用</p>
  <div class="choices">${groups.map(([name,sub],i)=>`<button class="card" data-do="pick:${i}" aria-haspopup="dialog"><span class="portrait" style="--x:${i*50}%" aria-hidden="true"></span><span class="row"><span><b>${name}</b><small>${sub}</small></span><span class="circle">${icon('right')}</span></span></button>`).join('')}</div></section>`
 }
 function pick(i){
@@ -655,8 +698,8 @@ function pick(i){
 }
 function interview(){
  const job=data.jobs[current],hash='job-'+current+'-',last=step===3
- const prev=step?link(icon('left')+'上一题',hash+(step-1)):button(icon('talk')+'开场怎么说','intro')
- const top=`<div class="between">${link(icon('left')+'选择岗位','cases')}<span class="mini">${job.name}</span></div>`
+ const prev=step?link(icon('left')+'上一题',hash+(step-1),'back stepBack'):button(icon('talk')+'开场怎么说','intro')
+ const top=topbar(job.name,'cases','岗位选择')
  if(last)return `<section class="task donepage">${top}<article class="question"><div class="tag">面试收尾</div><h1>留点时间，让候选人提问</h1>
  <p class="scene">“今天我们聊了不少实际工作。关于这个岗位、团队或一天的工作安排，你还有什么想了解的吗？”</p>
  ${fold('flag','怎样结束这次面试？','如实介绍岗位和工作安排，感谢对方的时间。说明后续由 HR 跟进，不当场承诺录用、职级或薪资。')}
@@ -784,7 +827,7 @@ const sectionsBody={
 }
 function chapter(n,id){
  const [k,t]=sections[n]
- return `<section class="chapter ${id==='book'?'allRounds':n===3?'reviewChapter':''}">${n===0||n===6?link(icon('left')+'面试必读','home','back backTop'):[4,5].includes(n)?link(icon('left')+'制度规范','policy','back backTop'):''}<div class="heading"><span class="stamp">${icon(k)}</span><h1>${t}</h1></div><nav class="tabs" aria-label="${t}">${nav[n].map(([h,name])=>`<a href="#${h}" ${h===id?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
+ return `<section class="chapter ${id==='book'?'allRounds':n===3?'reviewChapter':''}">${n===0||n===6?topbar('','home','面试必读'):[4,5].includes(n)?topbar('','policy','制度规范'):''}<div class="heading"><span class="stamp">${icon(k)}</span><h1>${t}</h1></div><nav class="tabs" aria-label="${t}">${nav[n].map(([h,name])=>`<a href="#${h}" ${h===id?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
  <article class="reading">${sectionsBody[id]()}</article><footer>${n===3?'面评示例仅供参考，正式评价请在招聘系统填写。':'流程与制度参考原手册 V15，执行以公司现行规定为准。'}</footer></section>`
 }
 const aliases={manual:'policy',matrix:'book',flow:'agenda',timing:'agenda',star:'method','score-example':'examples',rules:'lines',prep:'book',middle:'guide',balance:'guide',probe:'bei',end:'agenda'}
@@ -825,7 +868,7 @@ function drills(){
  <div class="courses">${units.map(({meta:[kind,a,b,name,sub,ref,path]},j)=>unitlink(j,`<span class="tileicon tone${j}">${icon(path)}</span><span class="lessonName"><b>${name}</b><small>${sub}</small></span>${stats[j].finished?'<span class="finished" aria-label="已完成">'+icon('check')+'</span>':icon('right')}`,'lesson')).join('')}</div>
  <div class="fine">海底捞面试官指南 · 内部使用　<span>练习采用模拟情境</span></div></section>`
 }
-const topbar=(txt,back='drills',label='实战演练')=>`<div class="between">${link(icon('left')+label,back)}<span class="mini">${txt}</span></div>`
+const topbar=(txt='',back='drills',label='实战演练')=>`<nav aria-label="返回导航" class="between returnRow">${link(icon('left')+'返回'+label,back)}${txt?'<span class="mini">'+txt+'</span>':''}</nav>`
 function training(i){
  const unit=units[i],s=stats[i],pos=s.pos,feedback=s.choice!==null
  if(pos===3)return recap(i)
@@ -868,7 +911,7 @@ function review(i){
 }
 function record(){
  const answered=stats.reduce((a,p)=>a+p.first.length,0),due=stats.findIndex(p=>p.finished&&!p.review&&Date.now()-p.date>=72*hour)
- return `<section class="chapter journal"><h1>我的学习</h1><p class="brief">${durable?'练习记录仅保存在此浏览器。':'当前浏览器不支持持久保存，关闭页面后进度会丢失。'}首次判断只记第一次选项，不作为面试官认证。</p>
+ return `<section class="chapter journal">${topbar()}<h1>我的学习</h1><p class="brief">${durable?'练习记录仅保存在此浏览器。':'当前浏览器不支持持久保存，关闭页面后进度会丢失。'}首次判断只记第一次选项，不作为面试官认证。</p>
  <div class="strip"><div><b>${count()} / 6</b>完成单元</div><div><b>${total()} / ${answered}</b>首次选中参考项</div><div><b>${stats.filter(s=>s.review).length} / 6</b>口述自查</div></div>
  ${due>=0?hint('距离练习已过三天。'+link('开始复练 · '+units[due].meta[3],'review-'+due,'copyline')):''}
  <article class="reading">${units.map((u,i)=>`<div class="progressrow"><div><b>${u.meta[3]}</b><small>${stats[i].first.length?'首次 '+tries(i)+' / '+stats[i].first.length+'　'+(stats[i].review?'已自查':stats[i].finished?'可复练':'进行中'):'尚未开始'}</small></div><div>${unitlink(i,stats[i].pos===3?'复盘':level(i))}${stats[i].finished?link('口述练习','review-'+i,'more'):''}</div></div>`).join('')}</article>
@@ -885,7 +928,7 @@ function helper(p){
  `<h2>用一件真事展开对话</h2>${intro('单轮建议 45–60 分钟。优先围绕候选人的实际经历追问。')}${link('按岗位选题'+icon('right'),'cases','primary')}${fold('talk','开场与时间分配',quote('“我们会先聊你的经历，再谈几个工作场景，最后留时间给你提问。”')+pairs(data.timing.map(([k,a])=>[k,a.join('，')])))}${fold('ear','回答太笼统时',list(['哪一次让你印象最深？','当时你具体负责什么？','你本人先做了什么，为什么？','结果怎么核实？还有什么会影响它？']))}${fold('lines','五条红线',list(data.lines.map(x=>x[1])))}`,
  `<h2>24 小时内独立提交</h2>${intro('优先当天完成。按招聘岗位选择类型，在正式系统评价六项能力并填写面试综合评语。')}${roleSwitch()}${more('查看六项能力与推荐面试题','score')}${fold('check','三档评价参考',scale())}${fold('note','评语与结论',intro('记录岗位要求、本人行动、结果与判断依据。结论选择通过或不通过。')+more('参考面评示例','examples'))}${more('面试后保密要求','privacy')}`
  ][t]
- return `<section class="chapter workspace"><h1>面试清单</h1><nav class="tabs">${['面试前','面试中','面试后'].map((s,i)=>`<a href="#${['ready','live','after'][i]}" ${i===t?'aria-current="page"':''}>${s}</a>`).join('')}</nav><article class="reading">${body}</article><div class="turns">${link(icon('left')+'面试必读','home')+link((['进入面试','进入面评','回到准备'][t])+icon('right'),['live','after','ready'][t],'primary')}</div></section>`
+ return `<section class="chapter workspace">${topbar('','home','面试必读')}<h1>面试清单</h1><nav class="tabs">${['面试前','面试中','面试后'].map((s,i)=>`<a href="#${['ready','live','after'][i]}" ${i===t?'aria-current="page"':''}>${s}</a>`).join('')}</nav><article class="reading">${body}</article><div class="turns" style="justify-content:flex-end">${link((['进入面试','进入面评','回到准备'][t])+icon('right'),['live','after','ready'][t],'primary')}</div></section>`
 }
 const menu=[['home','面试必读'],['method','识人方法'],['drills','实战演练'],['score','面评指南'],['policy','制度规范']]
 const questions=Array.from({length:6},(_,i)=>{
@@ -898,7 +941,7 @@ function faqList(){
 }
 function answer(i){
  const f=questions[i]
- return `<section class="chapter faqPage"><div class="between">${link(icon('left')+'面试疑难解答','faq')}<span class="mini">${pad(i+1)} / 06</span></div>
+ return `<section class="chapter faqPage">${topbar(pad(i+1)+' / 06','faq','疑难解答')}
  <article class="reading"><div class="tag">${f.topic}</div><h1>${f.question}</h1>
  <p class="reason">${f.reason}</p>
  <div class="speech"><div class="row"><b>${icon('talk')}${i===3?'可以这样回应':i===4?'可以这样讨论':'可以这样问'}</b>${button(icon('copy')+'复制','take:qa'+i)}</div><p>${f.ask}</p></div>
